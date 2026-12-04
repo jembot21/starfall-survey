@@ -1,0 +1,7 @@
+:root { color-scheme: dark; font-family: "Trebuchet MS", "Segoe UI", sans-serif; background:#050716; }
+* { box-sizing:border-box; }
+html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#050716; }
+body { display:grid; place-items:center; }
+#app { position:relative; width:min(100vw, calc(100vh * 1.6)); aspect-ratio:16/10; box-shadow:0 0 50px #1e3a66; }
+canvas { display:block; width:100%; height:100%; image-rendering:auto; background:#050716; }
+#hint { position:absolute; left:50%; bottom:8px; transform:translateX(-50%); color:#7893aa; font-size:11px; letter-spacing:.12em; opacity:.7; pointer-events:none; white-space:nowrap; }
