@@ -25,6 +25,10 @@ export function drawSpace(ctx, world, t, camera={x:0,y:0}, showcase=0) {
   const wrap=(n,size)=>(n%size+size)%size;
   for(const s of world.stars){const layer=Math.floor(s.layer*3),parallax=[.025,.09,.21][layer];const px=wrap(s.x-camera.x*parallax,1280),py=wrap(s.y-camera.y*parallax,800);ctx.globalAlpha=s.a*[.4,.65,1][layer];ctx.fillStyle=layer===2?'#c6eaff':'#647da5';ctx.beginPath();ctx.arc(px,py,s.r*[.6,.8,1][layer],0,7);ctx.fill();}ctx.globalAlpha=1;
   const haze=ctx.createRadialGradient(780,360,20,780,360,620);haze.addColorStop(0,'#26445b22');haze.addColorStop(1,'#14203800');ctx.fillStyle=haze;ctx.fillRect(0,0,1280,800);
+  // Soft nebula washes stay in screen space across every survey view.
+  for(const [x,y,r,color] of [[240,120,520,'122,45,143,.13'],[1080,640,560,'20,88,107,.14'],[900,90,380,'143,90,45,.08']]){
+    const wash=ctx.createRadialGradient(x,y,0,x,y,r);wash.addColorStop(0,`rgba(${color})`);wash.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=wash;ctx.fillRect(0,0,1280,800);
+  }
   ctx.save();ctx.translate(-camera.x,-camera.y);
   for(const p of world.planets)drawPlanet(ctx,p,t,camera);
   drawAnomaly(ctx,world.anomaly,t);

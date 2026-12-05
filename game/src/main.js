@@ -32,14 +32,18 @@ function stageShowcase(){
   Object.assign(world.traffic[1],{x:convoy.x-75,y:convoy.y+52,tx:convoy.x+875,ty:convoy.y-88,phase:0});
   const mine=at(798,540);Object.assign(world.traffic[2],mine,{tx:mine.x,ty:mine.y,phase:0});Object.assign(world.asteroids[0],mine,{visualR:26,ore:true});
   if(showcase===1){
-    const target=world.planets[2];Object.assign(target,at(861,386),{type:'ocean',visualR:440,scanned:true,deep:true,moon:true});game.target=target;
+    // drawPlanet offsets the body from its survey anchor. Fit the complete
+    // tilted ring inside the frame, with the body sweeping below the bottom.
+    const target=world.planets[2];Object.assign(target,at(559,560),{type:'gas',visualR:310,scanned:true,deep:true,moon:true});game.target=target;
     ship.scanPulse=.72;ship.scanRadius=211;hud.banner='SURVEY RECORD  /  '+target.name;hud.bannerTime=99;game.survey=66;game.catalog=6;
-    Object.assign(world.comet,at(1434,213),{visualR:49,tailLength:720,angle:-.13,type:'EMBER'});
+    Object.assign(world.comet,at(1120,260),{visualR:49,tailLength:760,angle:-.13,type:'EMBER'});
+    const drift=[[360,150,18],[433,198,26],[504,188,13],[578,207,22],[652,199,30],[726,220,16],[803,222,24],[880,205,19]];
+    drift.forEach(([x,y,visualR],i)=>Object.assign(world.asteroids[i+1],at(x,y),{visualR}));
     hud.log=[['09:27',`${target.name} / DEEP SCAN / RELIC ×3`,true],['09:26','LEAD: Dustwren beacon beyond Ossa',true],['09:24','Derelict detected / SCAN AVAILABLE'],['09:22','Hauler Sable Finch / escort inbound'],['09:18','Survey uplink / DATA CORE stored']];
   }
   if(showcase===2){
     Object.assign(world.raider,at(864,369));game.survey=44;game.catalog=4;game.event=true;
-    world.asteroids.forEach((a,i)=>{const angle=a.rot+i*2.4,radius=100+(i*73%610);Object.assign(a,{x:ship.x+Math.cos(angle)*radius,y:ship.y+Math.sin(angle)*radius*.52,visualR:12+a.r*2.1});});
+    world.asteroids.forEach((a,i)=>{if(i%3!==0){Object.assign(a,{x:ship.x+4200+i*37,y:ship.y+3200});return;}const angle=i*2.399963+a.rot;let radius=185+((i*137)%545),x=ship.x+Math.cos(angle)*radius,y=ship.y+Math.sin(angle)*radius*.55;if(Math.hypot(x-ship.x,y-ship.y)<150||Math.hypot(x-world.raider.x,y-world.raider.y)<120){radius+=110;x=ship.x+Math.cos(angle)*radius;y=ship.y+Math.sin(angle)*radius*.55;}Object.assign(a,{x,y,visualR:Math.min(26,9+a.r*1.15)});});
     Object.assign(world.traffic[1],at(1020,444),{tx:view.x+1770,ty:view.y+500,phase:0});
     hud.feed=['ALERT / Raider Scout weapon lock','TRAFFIC / escort breaking formation','SHIELD / forward impact absorbed'];hud.warning='HOSTILE LOCK';
   }
@@ -55,12 +59,12 @@ function drawPulse(){if(ship.scanPulse<=0)return;ctx.save();ctx.strokeStyle='#66
 function drawComs(){
   const hostile=world.raider.hp>0&&(showcase===2||Math.hypot(ship.x-world.raider.x,ship.y-world.raider.y)<500);
   if((!game.event&&!hostile)||game.comsDismissed||showcase===4)return;
-  ctx.save();ctx.fillStyle='rgba(10,17,34,.96)';ctx.fillRect(455,510,505,145);ctx.strokeStyle=hostile?'#e58b79':'#c28ce7';ctx.lineWidth=1;ctx.strokeRect(455.5,510.5,504,144);
+  ctx.save();ctx.fillStyle='rgba(10,17,34,.96)';ctx.fillRect(468,540,436,112);ctx.strokeStyle=hostile?'#e58b79':'#c28ce7';ctx.lineWidth=1;ctx.strokeRect(468.5,540.5,435,111);
   // Procedural helmet portrait: shell, visor, rebreather and comm antenna.
-  ctx.save();ctx.translate(501,556);ctx.strokeStyle='#9eb9c7';ctx.lineWidth=2;ctx.fillStyle='#2c4257';ctx.beginPath();ctx.moveTo(-23,13);ctx.lineTo(-25,-14);ctx.quadraticCurveTo(0,-45,25,-14);ctx.lineTo(23,13);ctx.lineTo(11,24);ctx.lineTo(-11,24);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=hostile?'#efae78':'#91e2e4';ctx.fillRect(-18,-14,36,14);ctx.fillStyle='#15293e';ctx.fillRect(-13,-11,26,7);ctx.strokeStyle='#778e9e';ctx.beginPath();ctx.moveTo(-30,-7);ctx.lineTo(-30,-33);ctx.stroke();ctx.fillStyle='#8196a0';ctx.fillRect(-10,10,20,8);ctx.restore();
-  ctx.textAlign='left';ctx.fillStyle=hostile?'#ffb298':'#d8b6ef';ctx.font='bold 12px monospace';ctx.fillText(hostile?'COMS / KESTREL / RAIDER SCOUT':'COMS / PILOT RHEA / DUSTWREN',545,535);
-  ctx.fillStyle='#b8cfda';ctx.font='12px monospace';ctx.fillText(hostile?'Cut your engines, surveyor. That cargo is ours.':'Drifter clamps are failing. Can you spare a tow?',545,561,397);ctx.fillText(hostile?'One last chance before we open fire.':'There is a rare core aboard. We can share it.',545,580,397);
-  ctx.fillStyle='#f7ce86';ctx.font='11px monospace';ctx.fillText(hostile?'[1] Stand down / negotiate':'[1] Tow me / chance of a rare core',545,611);ctx.fillText(hostile?'[2] Refuse / keep weapons hot':'[2] Decline / keep your route',545,635);ctx.restore();
+  ctx.save();ctx.translate(500,596);ctx.scale(0.7,0.7);ctx.strokeStyle='#9eb9c7';ctx.lineWidth=2;ctx.fillStyle='#2c4257';ctx.beginPath();ctx.moveTo(-23,13);ctx.lineTo(-25,-14);ctx.quadraticCurveTo(0,-45,25,-14);ctx.lineTo(23,13);ctx.lineTo(11,24);ctx.lineTo(-11,24);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=hostile?'#efae78':'#91e2e4';ctx.fillRect(-18,-14,36,14);ctx.fillStyle='#15293e';ctx.fillRect(-13,-11,26,7);ctx.strokeStyle='#778e9e';ctx.beginPath();ctx.moveTo(-30,-7);ctx.lineTo(-30,-33);ctx.stroke();ctx.fillStyle='#8196a0';ctx.fillRect(-10,10,20,8);ctx.restore();
+  ctx.textAlign='left';ctx.fillStyle=hostile?'#ffb298':'#d8b6ef';ctx.font='bold 11px monospace';ctx.fillText(hostile?'COMS / KESTREL / RAIDER SCOUT':'COMS / PILOT RHEA / DUSTWREN',532,562);
+  ctx.fillStyle='#b8cfda';ctx.font='12px monospace';ctx.fillText(hostile?'Cut your engines, surveyor. That cargo is ours.':'Drifter clamps are failing. Can you spare a tow?',532,582,360);ctx.fillText(hostile?'One last chance before we open fire.':'There is a rare core aboard. We can share it.',532,598,360);
+  ctx.fillStyle='#f7ce86';ctx.font='11px monospace';ctx.fillText(hostile?'[1] Stand down / negotiate':'[1] Tow me / chance of a rare core',532,618);ctx.fillText(hostile?'[2] Refuse / keep weapons hot':'[2] Decline / keep your route',532,636);ctx.restore();
 }
 function drawAction(){
   if(showcase===2||tracerTime>0){const r=world.raider;ctx.save();ctx.lineWidth=3;ctx.shadowBlur=9;for(let i=0;i<5;i++){const u=.18+i*.15;for(const [color,dy,flip] of [['#92faff',-9,false],['#ff916f',16,true]]){const f=flip?1-u:u,x=ship.x+(r.x-ship.x)*f,y=ship.y+(r.y-ship.y)*f+dy;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(flip?-19:23),y-4);ctx.stroke();}}ctx.shadowBlur=0;ctx.strokeStyle='#ffe7a5';ctx.lineWidth=2;for(let i=0;i<13;i++){const a=i*2.4,l=9+i%4*7;ctx.beginPath();ctx.moveTo(r.x-38+Math.cos(a)*9,r.y+10+Math.sin(a)*9);ctx.lineTo(r.x-38+Math.cos(a)*l,r.y+10+Math.sin(a)*l);ctx.stroke();}ctx.restore();}
