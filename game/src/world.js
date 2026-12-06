@@ -30,7 +30,7 @@ export function drawSpace(ctx, world, t, camera={x:0,y:0}, showcase=0) {
     const wash=ctx.createRadialGradient(x,y,0,x,y,r);wash.addColorStop(0,`rgba(${color})`);wash.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=wash;ctx.fillRect(0,0,1280,800);
   }
   ctx.save();ctx.translate(-camera.x,-camera.y);
-  for(const p of world.planets)drawPlanet(ctx,p,t,camera);
+  for(const p of world.planets){if(p.type==='ocean')drawBlueMarble(ctx,p,camera);else drawPlanet(ctx,p,t,camera);}
   drawAnomaly(ctx,world.anomaly,t);
   for(const a of world.asteroids){if(!visible(a,camera,70))continue;drawAsteroid(ctx,a,t);}
   drawDerelict(ctx,world.derelict,camera);
@@ -41,6 +41,50 @@ export function drawSpace(ctx, world, t, camera={x:0,y:0}, showcase=0) {
   ctx.restore();
 }
 function visible(p,c,pad=0){return p&&p.x-c.x>-pad&&p.x-c.x<1280+pad&&p.y-c.y>-pad&&p.y-c.y<800+pad;}
+function drawBlueMarble(ctx,p,camera){
+  const r=p.visualR||p.r*9,bx=p.x+(p.bodyOffsetX??r*.94),by=p.y+(p.bodyOffsetY??r*.08);
+  if(!visible({x:bx,y:by},camera,r+22))return;
+  ctx.save();ctx.translate(bx,by);
+  const air=ctx.createRadialGradient(0,0,r-2,0,0,r+18);
+  air.addColorStop(0,'#71caff66');air.addColorStop(.28,'#50a9ee44');air.addColorStop(1,'#328af000');
+  ctx.fillStyle=air;ctx.beginPath();ctx.arc(0,0,r+18,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.scale(r,r);
+  const sea=ctx.createRadialGradient(-.4,-.45,.04,.1,.2,1.35);
+  sea.addColorStop(0,'#389bce');sea.addColorStop(.4,'#145da3');sea.addColorStop(1,'#071c46');
+  ctx.fillStyle=sea;ctx.fillRect(-1,-1,2,2);
+  // Original coastline silhouettes on a spherical projection; no textures,
+  // downloads or random samples are needed for the marble's surface.
+  const land=(points,color)=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();};
+  land([[-.92,-.3],[-.79,-.57],[-.5,-.72],[-.27,-.65],[-.21,-.47],[-.36,-.38],[-.27,-.22],[-.42,-.08],[-.57,-.13],[-.63,-.01],[-.78,-.15]],'#458e8c');
+  land([[-.48,-.02],[-.3,.04],[-.16,.24],[-.23,.41],[-.18,.54],[-.34,.81],[-.44,.61],[-.47,.35],[-.61,.17]],'#337f76');
+  land([[.02,-.68],[.26,-.85],[.58,-.74],[.8,-.49],[.59,-.3],[.67,-.12],[.39,-.09],[.29,.08],[.1,-.08],[.16,-.27],[-.02,-.36]],'#659688');
+  land([[.14,.02],[.35,.01],[.49,.22],[.32,.55],[.18,.42],[.09,.2]],'#6d9a86');
+  land([[.58,.46],[.77,.4],[.9,.57],[.72,.74],[.58,.67]],'#7aab9c');
+  // Long translucent cloud fronts and nested cyclone arcs follow the globe.
+  ctx.lineCap='round';
+  for(const [x,y,rx,ry,tilt] of [[-.56,-.55,.43,.13,-.35],[.03,-.42,.48,.12,.2],[-.32,.28,.54,.14,.45],[.47,.52,.43,.11,-.5],[.18,.8,.55,.08,-.16]]){
+    ctx.strokeStyle='#e9faffb8';ctx.lineWidth=.028;ctx.beginPath();ctx.ellipse(x,y,rx,ry,tilt,.2,2.8);ctx.stroke();
+    ctx.strokeStyle='#e5f9ff55';ctx.lineWidth=.055;ctx.beginPath();ctx.ellipse(x,y+.045,rx*.94,ry*.8,tilt,.1,2.95);ctx.stroke();
+  }
+  for(const [cx,cy,size] of [[-.1,-.13,.19],[.52,.18,.13],[-.65,.48,.12]]){
+    ctx.beginPath();for(let i=0;i<=76;i++){const a=i*.13,rad=size*(1-i/88),x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad*.58;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle='#f2fcffd9';ctx.lineWidth=.019;ctx.stroke();
+  }
+  // A curved, feathered terminator darkens the right hemisphere over both
+  // ocean and clouds, retaining a readable midnight-blue night side.
+  for(let i=0;i<18;i++){
+    const bend=.05+i*.017;ctx.beginPath();ctx.moveTo(.62,-1.08);ctx.bezierCurveTo(-.24+bend,-.48,-.03+bend,.51,.66,1.08);ctx.lineTo(1.2,1.08);ctx.lineTo(1.2,-1.08);ctx.closePath();ctx.fillStyle='rgba(1,6,22,.13)';ctx.fill();
+  }
+  const limb=ctx.createRadialGradient(-.12,-.12,.65,0,0,1);
+  limb.addColorStop(0,'#000b2000');limb.addColorStop(.88,'#04132922');limb.addColorStop(1,'#03112799');ctx.fillStyle=limb;ctx.fillRect(-1,-1,2,2);
+  ctx.restore();ctx.strokeStyle='#73cfffaa';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#c4f2ffb3';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r-.8,Math.PI*.88,Math.PI*1.64);ctx.stroke();ctx.restore();
+  // The survey-site interaction anchor remains separate from the artwork.
+  if(visible(p,camera,30)){
+    ctx.save();ctx.translate(p.x,p.y);ctx.strokeStyle=p.scanned?'#8bf8e1':'#7392a3';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='10px monospace';
+    const labelY=Math.max(camera.y+210,Math.min(camera.y+564,p.y+58))-p.y;
+    ctx.fillText(p.name,18,labelY);ctx.fillText(p.scanned?`${p.kind} / HAZ ${p.hazard}`:'UNKNOWN SURVEY SITE',18,labelY+16);ctx.restore();
+  }
+}
 function drawAsteroid(ctx,a,t){
   const r=a.visualR||a.r,rand=mulberry32(a.v??0),ore=a.ore;
   const colors=ore?{light:'#e2a05c',body:'#c97a45',shade:'#8f4f26',crater:'#9a5a2c',rim:'#e8b57e',outline:'#7a3f1e'}:{light:'#aeb9c2',body:'#84919b',shade:'#66727d',crater:'#525e68',rim:'#c3ced6',outline:'#454f58'};

@@ -32,9 +32,9 @@ function stageShowcase(){
   Object.assign(world.traffic[1],{x:convoy.x-75,y:convoy.y+52,tx:convoy.x+875,ty:convoy.y-88,phase:0});
   const mine=at(798,540);Object.assign(world.traffic[2],mine,{tx:mine.x,ty:mine.y,phase:0});Object.assign(world.asteroids[0],mine,{visualR:26,ore:true});
   if(showcase===1){
-    // drawPlanet offsets the body from its survey anchor. Fit the complete
-    // tilted ring inside the frame, with the body sweeping below the bottom.
-    const target=world.planets[2];Object.assign(target,at(559,560),{type:'gas',visualR:310,scanned:true,deep:true,moon:true});game.target=target;
+    // Keep the survey anchor and its HUD at left; the entire blue marble
+    // sits at (998,414), clear of the top feed and bottom cargo panels.
+    const target=world.planets[2];Object.assign(target,at(559,560),{type:'ocean',visualR:170,bodyOffsetX:439,bodyOffsetY:-146,scanned:true,deep:true,moon:false});game.target=target;
     ship.scanPulse=.72;ship.scanRadius=211;hud.banner='SURVEY RECORD  /  '+target.name;hud.bannerTime=99;game.survey=66;game.catalog=6;
     Object.assign(world.comet,at(1120,260),{visualR:49,tailLength:760,angle:-.13,type:'EMBER'});
     const drift=[[360,150,18],[433,198,26],[504,188,13],[578,207,22],[652,199,30],[726,220,16],[803,222,24],[880,205,19]];
