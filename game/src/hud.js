@@ -8,15 +8,19 @@ export function drawHud(ctx,ship,world,hud,game,showcase=0){
   segmented(ctx,34,85,164,12,ship.shield/ship.maxShield,'#51e8ec');text(ctx,`SHIELD ${ship.shield|0}`,34,79,10,'#b3dbe3');
   segmented(ctx,34,118,164,12,ship.hull/ship.maxHull,'#ecac68');text(ctx,`HULL   ${ship.hull|0}`,34,112,10,'#d6c5ad');
   text(ctx,'BOOST',34,145,10);bar(ctx,80,137,118,8,ship.boost/100,'#ac85ed');text(ctx,`${ship.boost|0}`,200,145,10,'#c7adef');
-  text(ctx,'FUEL',222,80,10,'#8ca9bb');text(ctx,`${ship.fuel|0}`,222,104,21,'#8df4de',true);text(ctx,`/ ${ship.maxFuel}`,264,104,11);
+  text(ctx,'FUEL',218,79,13,'#c2f5e8',true);text(ctx,`${ship.fuel|0}`,216,108,30,'#8df4de',true);text(ctx,`/ ${ship.maxFuel}`,275,108,11,'#c3e0df');
   text(ctx,`DATA ${game.data} / ORE ${game.ore}`,222,125,9,'#c9dce2');text(ctx,`RELIC ${game.relic}`,222,140,10,'#dbb4ff');
-  text(ctx,ship.fuel<35?'! FUEL CRITICAL':'SCAN +40% / FUEL EFF +15%',34,167,10,ship.fuel<35?'#ff8075':'#8ccdbd');
+  text(ctx,`FINDS ▸ DATA ${game.data} · ORE ${game.ore} · RELIC ${game.relic}`,29,170,12,'#e7d2ff',true);
   panel(ctx,385,18,510,74);text(ctx,'ORION VEIL / SURVEY OBJECTIVE',640,42,15,'#d7f6ff',true,'center');text(ctx,hud.objective,640,61,12,'#f1c37c',false,'center');text(ctx,`SECTOR ${game.survey}% / CATALOG ${game.catalog}/9 / SOL 07`,640,80,11,'#72d3cc',false,'center');
   panel(ctx,1018,18,244,166);text(ctx,'SECTOR FEED // LIVE',1034,41,12,'#b6d8e5',true);hud.feed.slice(0,3).forEach((f,i)=>text(ctx,'› '+f,1034,63+i*21,10,i===2?'#edac80':'#85a5ba',false,'left',212));
   text(ctx,'BUFFS / SCAN +40% / DEEP ×3',1034,139,10,'#c2a4ed');text(ctx,'HEAT',1034,164,10,'#dfac7c');bar(ctx,1074,156,164,8,ship.heat/100,'#ed916a');
   drawRadar(ctx,ship,world,game,hud.radarTime||0);
   panel(ctx,18,616,384,162);text(ctx,'DISCOVERY LOG // FIELD NOTES',34,639,13,'#d2edf0',true);
-  hud.log.slice(0,5).forEach((l,i)=>text(ctx,`${l[0]}  ${l[1]}`,34,661+i*20,10,l[2]||l[1].startsWith('LEAD:')?'#cba0f5':'#87a7bc',false,'left',352));
+  hud.log.slice(0,5).forEach((l,i)=>{
+    const y=664+i*22;
+    if(i===0){const tag=l[1].includes('RELIC')?'+RELIC':l[1].includes('ORE')?'+ORE':l[1].includes('DATA')?'+DATA':'NEW';ctx.fillStyle='#d5a4ff';ctx.fillRect(30,y-15,65,19);text(ctx,tag,35,y-1,12,'#160e2c',true);text(ctx,l[1],103,y,12,'#ebd5ff',true,'left',285);}
+    else text(ctx,`${l[0]} ${l[1]}`,30,y,12,l[2]||l[1].startsWith('LEAD:')?'#d8b6ff':'#b4cedd',false,'left',362);
+  });
   panel(ctx,465,722,480,56);[['1','SCAN'],['2','PULSE'],['3','BOOST'],['4','REPAIR'],['5','PROBE'],['6','DECOY']].forEach((a,i)=>{const x=481+i*75;ctx.strokeStyle=i===2?'#b881ff':'#4d9baa';ctx.strokeRect(x,739,22,22);text(ctx,a[0],x+7,755,11,'#e5faff',true);text(ctx,a[1],x+27,755,9,'#8da7ba');});
   panel(ctx,1018,616,244,162);text(ctx,'CARGO / HOLD MANIFEST',1034,639,12,'#c3dfe8',true);text(ctx,`DATA CORE ${game.data}   ORE ${game.ore}`,1034,661,11,'#86e0d6');text(ctx,`RELIC ${game.relic}  /  ${showcase===3?'CRYO ICE INTAKE':'BAY 02 SECURED'}`,1034,681,11,'#d5b7ef');ctx.strokeStyle='#294b70';ctx.beginPath();ctx.moveTo(1034,692);ctx.lineTo(1246,692);ctx.stroke();text(ctx,'WEAPON GROUP / 01',1034,710,11,'#b0c7d5',true);text(ctx,'[F] TWIN BOLT   //   ONLINE',1034,730,11,'#efbe7a');bar(ctx,1034,741,140,6,1,'#5bc9cc');text(ctx,'READY',1185,748,10,'#8ed7bf');text(ctx,`VEL ${ship.drift.toFixed(1)}u/s / HDG ${((ship.angle*57.3+360)%360)|0}°`,1034,768,10);
   if(game.target&&(showcase===0||showcase===1))drawTarget(ctx,ship,game.target,world.camera||{x:0,y:0});

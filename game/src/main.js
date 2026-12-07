@@ -21,8 +21,8 @@ function stageShowcase(){
   if(!showcase)return;
   // Layout offsets are screen-space art direction converted once to world space.
   // All original gameplay systems continue to consume world coordinates.
-  ship.x=showcase===4?world.base.x+168:showcase===3?3300:2500;
-  ship.y=showcase===4?world.base.y+60:showcase===3?2000:1600;
+  ship.x=showcase===4?world.base.x+194:showcase===3?3300:2500;
+  ship.y=showcase===4?world.base.y+108:showcase===3?2000:1600;
   ship.vx=showcase===4?0:showcase===2?40:18;ship.vy=showcase===1?-7:0;ship.angle=showcase===4?Math.PI:showcase===3?-.22:-.2;ship.drift=Math.hypot(ship.vx,ship.vy);ship.thrusting=showcase!==4;
   const view=cameraGoal(),at=(x,y)=>({x:view.x+x,y:view.y+y});
   world.comet.frozen=true;world.comet.active=showcase===1||showcase===3;
@@ -35,9 +35,10 @@ function stageShowcase(){
     // Keep the survey anchor and its HUD at left; the entire blue marble
     // sits at (998,414), clear of the top feed and bottom cargo panels.
     const target=world.planets[2];Object.assign(target,at(559,560),{type:'ocean',visualR:170,bodyOffsetX:439,bodyOffsetY:-146,scanned:true,deep:true,moon:false});game.target=target;
-    ship.scanPulse=.72;ship.scanRadius=211;hud.banner='SURVEY RECORD  /  '+target.name;hud.bannerTime=99;game.survey=66;game.catalog=6;
-    Object.assign(world.comet,at(1120,260),{visualR:49,tailLength:760,angle:-.13,type:'EMBER'});
-    const drift=[[360,150,18],[433,198,26],[504,188,13],[578,207,22],[652,199,30],[726,220,16],[803,222,24],[880,205,19]];
+    ship.scanPulse=.72;ship.scanRadius=160;hud.banner='SURVEY RECORD  /  '+target.name;hud.bannerTime=99;game.survey=66;game.catalog=6;
+    Object.assign(world.comet,at(1120,260),{visualR:49,tailLength:270,angle:-.13,type:'EMBER'});
+    Object.assign(world.raider,at(820,245));
+    const drift=[[360,150,18],[433,198,26],[504,188,13],[578,207,22],[652,199,30],[726,220,16],[790,185,24],[880,205,19]];
     drift.forEach(([x,y,visualR],i)=>Object.assign(world.asteroids[i+1],at(x,y),{visualR}));
     hud.log=[['09:27',`${target.name} / DEEP SCAN / RELIC ×3`,true],['09:26','LEAD: Dustwren beacon beyond Ossa',true],['09:24','Derelict detected / SCAN AVAILABLE'],['09:22','Hauler Sable Finch / escort inbound'],['09:18','Survey uplink / DATA CORE stored']];
   }
@@ -55,7 +56,7 @@ function stageShowcase(){
 }
 stageShowcase();
 Object.assign(camera,cameraGoal());
-function drawPulse(){if(ship.scanPulse<=0)return;ctx.save();ctx.strokeStyle='#66f9ff';ctx.globalAlpha=Math.max(0,ship.scanPulse);ctx.lineWidth=3;ctx.beginPath();ctx.arc(ship.x,ship.y,ship.scanRadius,0,7);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(ship.x,ship.y,ship.scanRadius+9,0,7);ctx.stroke();ctx.restore();}
+function drawPulse(){if(ship.scanPulse<=0)return;const x=ship.x-(showcase===1?20:0),y=ship.y+(showcase===1?50:0);ctx.save();ctx.strokeStyle='#66f9ff';ctx.globalAlpha=Math.max(0,ship.scanPulse);ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,ship.scanRadius,0,7);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(x,y,ship.scanRadius+9,0,7);ctx.stroke();ctx.restore();}
 function drawComs(){
   const hostile=world.raider.hp>0&&(showcase===2||Math.hypot(ship.x-world.raider.x,ship.y-world.raider.y)<500);
   if((!game.event&&!hostile)||game.comsDismissed||showcase===4)return;
@@ -67,6 +68,21 @@ function drawComs(){
   ctx.fillStyle='#f7ce86';ctx.font='11px monospace';ctx.fillText(hostile?'[1] Stand down / negotiate':'[1] Tow me / chance of a rare core',532,618);ctx.fillText(hostile?'[2] Refuse / keep weapons hot':'[2] Decline / keep your route',532,636);ctx.restore();
 }
 function drawAction(){
+  if(showcase===1){
+    const c=world.comet,r=world.raider;
+    ctx.save();ctx.lineCap='round';
+    // Twin engine wakes and short belt streaks make the frozen flight frame read.
+    for(const side of [-1,1]){ctx.save();ctx.translate(ship.x,ship.y);ctx.rotate(ship.angle);const wake=ctx.createLinearGradient(-290,0,-95,0);wake.addColorStop(0,'#66dcff00');wake.addColorStop(1,'#66dcff99');ctx.strokeStyle=wake;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-290,side*27);ctx.lineTo(-95,side*27);ctx.stroke();ctx.restore();}
+    ctx.strokeStyle='#a7dce63d';ctx.lineWidth=1;
+    for(const a of world.asteroids.slice(2,9)){ctx.beginPath();ctx.moveTo(a.x-a.visualR-34,a.y+7);ctx.lineTo(a.x-a.visualR-8,a.y+2);ctx.stroke();}
+    // Collector tether terminates at the comet head; ore travels toward the hold.
+    ctx.strokeStyle='#ffc47733';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(ship.x+75,ship.y-20);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.strokeStyle='#ffe0a8';ctx.lineWidth=2;ctx.stroke();
+    for(const [u,dy] of [[.27,8],[.52,-10],[.77,8]]){const x=ship.x+(c.x-ship.x)*u,y=ship.y+(c.y-ship.y)*u;ctx.fillStyle='#ffe2a7';ctx.fillRect(x-3,y-3,6,6);ctx.fillStyle='#09172deb';ctx.fillRect(x-8,y+dy-21,64,23);ctx.fillStyle='#ffd699';ctx.font='bold 17px monospace';ctx.fillText('+ORE',x,y+dy-4);}
+    ctx.strokeStyle='#ff9e89';ctx.lineWidth=2;ctx.setLineDash([8,5]);ctx.beginPath();ctx.arc(r.x,r.y,43,0,7);ctx.stroke();ctx.setLineDash([]);
+    for(const [x,y] of [[-53,0],[53,0],[0,-53],[0,53]]){ctx.beginPath();ctx.moveTo(r.x+x,r.y+y);ctx.lineTo(r.x+x*.8,r.y+y*.8);ctx.stroke();}
+    ctx.fillStyle='#081426ed';ctx.fillRect(r.x-180,r.y-91,360,29);ctx.fillStyle='#ffb8a4';ctx.font='bold 13px monospace';ctx.fillText('RAIDER SCOUT · 72 HP · RNG 247u',r.x-169,r.y-71);
+    ctx.strokeStyle='#b0faff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ship.x+122,ship.y-62);ctx.lineTo(ship.x+173,ship.y-88);ctx.stroke();ctx.restore();
+  }
   if(showcase===2||tracerTime>0){const r=world.raider;ctx.save();ctx.lineWidth=3;ctx.shadowBlur=9;for(let i=0;i<5;i++){const u=.18+i*.15;for(const [color,dy,flip] of [['#92faff',-9,false],['#ff916f',16,true]]){const f=flip?1-u:u,x=ship.x+(r.x-ship.x)*f,y=ship.y+(r.y-ship.y)*f+dy;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(flip?-19:23),y-4);ctx.stroke();}}ctx.shadowBlur=0;ctx.strokeStyle='#ffe7a5';ctx.lineWidth=2;for(let i=0;i<13;i++){const a=i*2.4,l=9+i%4*7;ctx.beginPath();ctx.moveTo(r.x-38+Math.cos(a)*9,r.y+10+Math.sin(a)*9);ctx.lineTo(r.x-38+Math.cos(a)*l,r.y+10+Math.sin(a)*l);ctx.stroke();}ctx.restore();}
   if(showcase===3){ctx.save();ctx.fillStyle='#c4ffff';ctx.font='bold 24px monospace';ctx.fillText('+ICE',ship.x-15,ship.y-76);ctx.strokeStyle='#83f1ff88';ctx.lineWidth=1;for(let i=0;i<6;i++){const x=ship.x-100+i*39,y=ship.y+Math.sin(i*4)*28;ctx.strokeRect(x,y,4,4);}ctx.restore();}
 }
